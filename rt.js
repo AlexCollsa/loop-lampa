@@ -17,6 +17,13 @@
         }, function () { L.Noty.show('RUTUBE не ответил. Попробуйте ещё раз'); });
     }
     function play(item) {
+        if (!/^[a-f0-9]{32}$/.test(item.id)) return;
+        if (window.AndroidJS && typeof window.AndroidJS.openBrowser === 'function') {
+            try {
+                window.AndroidJS.openBrowser('rutube://rutube.ru/video/' + item.id + '/');
+                return;
+            } catch (_) { L.Noty.show('Пробуем плеер Lampa…'); }
+        }
         L.Noty.show('Открываем видео…');
         fetchJSON('play/options/' + item.id + '/?format=json', function (data) {
             var url = data.video_balancer && data.video_balancer.m3u8;
